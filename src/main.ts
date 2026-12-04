@@ -62,7 +62,7 @@ function hud() {
 function drop() {
   if (!running || paused || over) return;
   const now = performance.now();
-  if (now - lastDrop < 120) return;    // ignore an accidental double tap
+  if (now - lastDrop < 260) return;    // ignore an accidental double tap
   lastDrop = now;
   $('hint').hidden = true;
   bake.drop();
@@ -72,7 +72,7 @@ function drop() {
     pieces.push({ x: cut.x, w: cut.w, y: -cut.level * TIER_H, vy: -60, vx: side * (40 + Math.random() * 40), rot: 0, vr: side * (1.5 + Math.random() * 2), flavor: cut.level % 4, life: 2.2 });
   }
   for (const ev of bake.drain()) {
-    const topY = -(bake.stack.length - 1) * TIER_H - TIER_H - 14;
+    const topY = -(bake.stack.length - 1) * TIER_H - TIER_H / 2 + 6;   // over the new tier, below the slider
     const cx = bake.top.x + bake.top.w / 2;
     if (ev === 'perfect') {
       sfx('perfect', bake.combo); view.flash = 1;
@@ -94,7 +94,7 @@ function finish() {
     store.best = Math.max(startedBest, sc);
     $('end-title').textContent = isBest ? 'New best!' : 'Splat!';
     $('end-stars').textContent = '';
-    $('end-text').innerHTML = `${sc} tier${sc === 1 ? '' : 's'} · ${bake.perfects} perfect · best run of ${bake.best} perfects in a row<br>Best tower: ${store.best}`;
+    $('end-text').innerHTML = `${sc} tier${sc === 1 ? '' : 's'} · ${bake.perfects} perfect drops · best streak ${bake.best}<br>Best tower: ${store.best}`;
     $('end-primary').textContent = 'Bake again'; endPrimary = () => start({ kind: 'endless' });
     $('end-secondary').textContent = 'Menu'; endSecondary = openMenu;
     if (isBest) setTimeout(() => sfx('best'), 600);
@@ -105,7 +105,7 @@ function finish() {
       const all = store.stars; const prev = all[idx] || 0; all[idx] = Math.max(prev, s); store.stars = all;
       $('end-title').textContent = 'Order complete!';
       $('end-stars').innerHTML = '★'.repeat(s) + '<i>' + '★'.repeat(3 - s) + '</i>';
-      $('end-text').innerHTML = `${bake.perfects} perfect drops of ${O.goal}. ★★ at ${Math.ceil(O.goal * 0.3)}, ★★★ at ${Math.ceil(O.goal * 0.6)}.` + (prev > s ? `<br>Your best is still ${'★'.repeat(prev)}.` : prev && s > prev ? '<br>New best!' : '');
+      $('end-text').innerHTML = `${bake.perfects} perfect drops of ${O.goal}.<br>★★ needs ${Math.ceil(O.goal * 0.3)} perfect drops, ★★★ needs ${Math.ceil(O.goal * 0.6)}.` + (prev > s ? `<br>Your best is still ${'★'.repeat(prev)}.` : prev && s > prev ? '<br>New best!' : '');
       const next = idx + 1 < ORDERS.length;
       $('end-primary').textContent = next ? 'Next order' : 'Back to orders';
       endPrimary = () => (next ? start({ kind: 'order', index: idx + 1 }) : openOrders());

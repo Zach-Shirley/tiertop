@@ -50,7 +50,12 @@ describe('stacking', () => {
   it('the slide stays in range and alternates sides', () => {
     const b = new Bake(ENDLESS);
     expect(b.dir).toBe(1);
-    for (let i = 0; i < 3000; i++) { b.step(1 / 120); expect(b.x).toBeGreaterThanOrEqual(-b.w * 0.35 - 0.001); expect(b.x + b.w).toBeLessThanOrEqual(W + b.w * 0.35 + 0.001); }
+    let minX = 1e9, maxX = -1e9;
+    for (let i = 0; i < 3000; i++) { b.step(1 / 120); minX = Math.min(minX, b.x); maxX = Math.max(maxX, b.x); }
+    // it travels from fully clear of the cake on one side to fully clear on the other
+    expect(minX + b.w).toBeLessThan(b.top.x);
+    expect(maxX).toBeGreaterThan(b.top.x + b.top.w);
+    expect(minX).toBeGreaterThanOrEqual(b.top.x - b.w - 8.5);
     dropAt(b, b.top.x);
     expect(b.dir).toBe(-1);
   });

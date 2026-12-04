@@ -36,7 +36,7 @@ Vite and TypeScript, drawn on a 2D canvas, with no runtime dependencies. `src/en
 
 - `npm test` (20 tests): perfect drops keep the width, off-centre drops trim by the right amount, a miss ends the order, three perfects in a row grow the tier, the slide stays in range and alternates sides, and the perfect window. Every order can be finished with three stars by a steady hand, and still reaches at least 8 tiers with sloppy 12 px drops. Wobble changes the speed, and Endless speeds up but stays under its cap.
 - Headless Chromium (Playwright): how-to, menu, the Orders list, Birthday Cake finished through real Space presses with stars, the end screen (Space can't press a button by accident, Enter starts the next order), Endless with trims and a miss, saved records after reload, pause, and tap-to-drop in 390×844 and 844×390 touch layouts. No console errors.
-- A separate AI agent play-tested the live site in a browser.
+- A separate AI agent play-tested the live site in a browser. Its fixes: a quick second tap could drop the next tier by accident (the guard is now 260 ms), the slide now travels fully clear of the cake on both sides so a miss is possible from the start, clearer end-screen wording, a visible combo icon, pops that no longer cover the sliding tier, and gentler top speeds on the last two orders.
 - Not tested: real phones and how the music sounds on phone speakers.
 
 ## Known limitations

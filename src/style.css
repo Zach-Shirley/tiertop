@@ -54,7 +54,7 @@ html, body { margin: 0; height: 100%; background: #f6dcc4; overflow: hidden; tou
 .level span { font-size: 14px; font-weight: 700; }
 .level em { font-style: normal; font-size: 11px; color: var(--muted); }
 .level .st { letter-spacing: 2px; color: #ffd166; font-size: 13px; }
-.level .st i, .end-stars i { color: #3a4266; font-style: normal; }
+.level .st i, .end-stars i { color: rgba(255, 255, 255, 0.25); font-style: normal; }
 .level:disabled { opacity: 0.6; cursor: default; filter: saturate(0.4); }
 .end-stars { text-align: center; font-size: 40px; color: #ffd166; letter-spacing: 6px; }
 @media (max-width: 600px) { .pill.dim { display: none; } }
@@ -85,3 +85,5 @@ html, body { margin: 0; height: 100%; background: #f6dcc4; overflow: hidden; tou
 .pill small { font-size: 14px; color: var(--muted); font-weight: 700; }
 .spr { color: #ff9fc0; }
 #combo-pill.hot { background: rgba(255, 120, 170, 0.55); }
+#combo-pill.hot .spr { color: #fff; }
+@media (max-width: 480px) { #orders .level em { display: none; } }

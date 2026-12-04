@@ -27,8 +27,8 @@ export const ORDERS: Order[] = [
   { name: 'Wedding Tower', brief: 'A tall one. 18 tiers.', goal: 18, speed: 140, ramp: 4, maxSpeed: 260, width: BASE_W },
   { name: 'Jelly Wobble', brief: 'These tiers speed up and slow down as they slide.', goal: 12, speed: 150, ramp: 3, maxSpeed: 260, width: BASE_W, wobble: true },
   { name: 'Teeny Tiers', brief: 'Starts narrow. Every drop counts.', goal: 12, speed: 120, ramp: 4, maxSpeed: 240, width: 110 },
-  { name: 'Speedy Bake', brief: 'The oven timer is ticking. Fast slides.', goal: 15, speed: 220, ramp: 6, maxSpeed: 360, width: BASE_W },
-  { name: 'Grand Gâteau', brief: 'Everything at once. 25 tiers.', goal: 25, speed: 170, ramp: 6, maxSpeed: 380, width: 180, wobble: true },
+  { name: 'Speedy Bake', brief: 'The oven timer is ticking. Fast slides.', goal: 15, speed: 210, ramp: 5, maxSpeed: 320, width: BASE_W },
+  { name: 'Grand Gâteau', brief: 'Everything at once. 25 tiers.', goal: 25, speed: 160, ramp: 5, maxSpeed: 320, width: 180, wobble: true },
 ];
 
 export class Bake {
@@ -53,8 +53,8 @@ export class Bake {
     if (!this.O.wobble) return base;
     return base * (1 + 0.55 * Math.sin(this.t * 3.1));
   }
-  /** Slide range: a little past each side of the play area. */
-  private range() { return { lo: -this.w * 0.35, hi: W - this.w * 0.65 }; }
+  /** Slide range: from fully clear of the cake on one side to fully clear on the other. */
+  private range() { const t = this.top; return { lo: Math.min(-this.w * 0.35, t.x - this.w - 8), hi: Math.max(W - this.w * 0.65, t.x + t.w + 8) }; }
 
   private spawn() {
     const top = this.top;
