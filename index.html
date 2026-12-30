@@ -19,7 +19,13 @@
       <div class="pill big"><b id="tiers">0</b><small id="goal"></small></div>
       <div class="pill" id="combo-pill"><span class="spr">✦</span><b id="combo">0</b></div>
       <div class="pill dim" id="best"></div>
+      <div class="pill treats" id="treats" hidden></div>
       <button class="pill btn-pause" id="pause" type="button" aria-label="Pause">❚❚</button>
+    </div>
+    <div class="plates" id="plates" hidden>
+      <div class="run" id="run" aria-hidden="true"></div>
+      <button class="swap" id="swap" type="button"><i class="slice" id="spare"></i><span>Swap</span></button>
+      <div class="next"><i class="slice" id="next"></i><small>Next</small></div>
     </div>
     <div class="hint" id="hint" hidden>Tap or press Space to drop</div>
     <div class="banner" id="banner"></div>
@@ -27,8 +33,9 @@
     <section class="overlay" id="menu">
       <div class="panel">
         <h1 class="logo">Tier<span>top</span></h1>
-        <p class="tag">Drop each sliding cake tier right on top. Stack it tall!</p>
-        <button class="btn primary" id="play-endless" type="button">Endless Tower</button>
+        <p class="tag">Drop each sliding cake tier right on top. Match flavors for treats!</p>
+        <button class="btn primary" id="play-tower" type="button">Flavor Tower</button>
+        <button class="btn" id="play-endless" type="button">Endless Tower</button>
         <button class="btn" id="play-orders" type="button">Orders <span id="stars-total"></span></button>
         <button class="btn" id="how-btn" type="button">How to play</button>
         <div class="toggles">
@@ -55,7 +62,8 @@
           <li>Any part hanging over the edge gets <b>sliced off</b>, so the next tier is smaller.</li>
           <li>Land it right on top for a <b>perfect</b> drop and sprinkles. Three perfects in a row and your tiers start to <b>grow back</b>.</li>
           <li>Miss the cake completely and it's over.</li>
-          <li><b>Endless Tower</b>: stack as high as you can. <b>Orders</b>: bake a set number of tiers.</li>
+          <li><b>Flavor Tower</b>: <b>Swap</b> (or X) trades the sliding tier for your spare. Three of one flavor in a row make a treat:<br>🎂 strawberry: a wider cake · 🛟 chocolate: saves a bad drop · 🐌 lime: slows the slide.</li>
+          <li><b>Endless Tower</b>: just stack, as high as you can. <b>Orders</b>: bake a set number of tiers.</li>
           <li>P or Esc pauses.</li>
         </ul>
         <button class="btn primary" id="how-close" type="button">Got it</button>

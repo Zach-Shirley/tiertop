@@ -9,7 +9,7 @@ export const PERFECT = 5;      // within this many px counts as perfect
 export const GROW = 8;         // width regained per perfect once the combo reaches 3
 export const MIN_W = 6;
 
-export interface Tier { x: number; w: number; flavor: number; perfect: boolean }
+export interface Tier { x: number; w: number; flavor: number; perfect: boolean; treat?: boolean }
 export interface Order {
   name: string; brief: string;
   goal: number;                // tiers to stack (0 = endless)
@@ -18,8 +18,18 @@ export interface Order {
   maxSpeed: number;
   width: number;               // starting width
   wobble?: boolean;            // speed surges and eases during each slide
+  flavors?: boolean;           // you choose the flavor of each tier, and three of a kind do something
 }
-export type Event = 'perfect' | 'trim' | 'miss' | 'grow' | 'goal';
+export type Event = 'perfect' | 'trim' | 'miss' | 'grow' | 'goal' | 'treat' | 'saved';
+
+/** Flavor Tower: three tiers of one flavor in a row make a treat. Numbers are the tiers' flavors, in render.ts order. */
+export const TREATS: Record<number, { icon: string; flavor: string; name: string; text: string }> = {
+  1: { icon: '🎂', flavor: 'Strawberry', name: 'Wide cake', text: 'Your cake got wider' },
+  2: { icon: '🛟', flavor: 'Chocolate', name: 'Slice saver', text: 'Your next bad drop won\'t be sliced' },
+  3: { icon: '🐌', flavor: 'Lime', name: 'Slow slide', text: 'The next 6 tiers slide slowly' },
+};
+export const WIDER = 70, SLOW_TIERS = 6, MAX_SAVES = 2;
+export const TOWER: Order = { name: 'Flavor Tower', brief: 'Pick your flavors. Three in a row make a treat.', goal: 0, speed: 165, ramp: 6.5, maxSpeed: 620, width: BASE_W, flavors: true };
 
 export const ENDLESS: Order = { name: 'Endless Tower', brief: 'Stack as high as you can.', goal: 0, speed: 150, ramp: 6, maxSpeed: 430, width: BASE_W };
 export const ORDERS: Order[] = [
@@ -39,17 +49,39 @@ export class Bake {
   over = false; won = false;
   events: Event[] = [];
   /** The last trimmed-off piece, for the falling animation. */
-  cut: { x: number; w: number; level: number } | null = null;
+  cut: { x: number; w: number; level: number; flavor: number } | null = null;
 
-  constructor(public O: Order) {
+  // Flavor Tower: what slides now, what is on the spare plate, what comes after, and the treats at work
+  flavor = 1; spare = 2; next = 0; swapped = false;
+  saves = 0; slow = 0; treats = 0;
+  /** The flavor of the treat just made, for the screen to show. */
+  treat = -1;
+
+  constructor(public O: Order, private rnd: () => number = Math.random) {
+    if (O.flavors) { this.flavor = this.roll(); this.spare = 1 + (this.flavor + Math.floor(rnd() * 2)) % 3; this.next = this.roll(); }
     this.stack.push({ x: (W - O.width) / 2, w: O.width, flavor: 0, perfect: true });
     this.spawn();
   }
 
+  private roll() { return 1 + Math.min(2, Math.floor(this.rnd() * 3)); }
+  /** Trade the sliding tier for the one on the spare plate. As often as you like. */
+  swap() {
+    if (this.over || !this.O.flavors) return false;
+    [this.flavor, this.spare] = [this.spare, this.flavor];
+    return true;
+  }
+  /** How many tiers of the same flavor sit on top, not counting ones already used for a treat. */
+  get run() {
+    if (!this.O.flavors) return 0;
+    let n = 0; const f = this.top.flavor;
+    for (let i = this.stack.length - 1; i > 0 && this.stack[i].flavor === f && !this.stack[i].treat; i--) n++;
+    return n;
+  }
   get tiers() { return this.stack.length - 1; }
   get top() { return this.stack[this.stack.length - 1]; }
   get speed() {
     const base = Math.min(this.O.maxSpeed, this.O.speed + this.O.ramp * this.tiers);
+    if (this.slow > 0) return base * 0.5;
     if (!this.O.wobble) return base;
     return base * (1 + 0.55 * Math.sin(this.t * 3.1));
   }
@@ -80,14 +112,21 @@ export class Bake {
     const top = this.top;
     const lo = Math.max(this.x, top.x), hi = Math.min(this.x + this.w, top.x + top.w);
     const overlap = hi - lo;
-    this.cut = null;
+    this.cut = null; this.treat = -1;
+    const flavor = this.O.flavors ? this.flavor : this.stack.length % 4;
+    const good = Math.abs(this.x - top.x) <= PERFECT && Math.abs(this.w - top.w) < 0.5;
+    if (!good && overlap > 0 && this.saves > 0) {   // chocolate holds it: a full-size tier, but not a perfect one
+      this.saves--; this.combo = 0;
+      this.stack.push({ x: top.x, w: top.w, flavor, perfect: false });
+      this.events.push('saved');
+      return this.settle();
+    }
     if (overlap <= 0) {
-      this.cut = { x: this.x, w: this.w, level: this.stack.length };
+      this.cut = { x: this.x, w: this.w, level: this.stack.length, flavor };
       this.over = true; this.events.push('miss');
       return;
     }
-    const flavor = (this.stack.length) % 4;
-    if (Math.abs(this.x - top.x) <= PERFECT && Math.abs(this.w - top.w) < 0.5) {
+    if (good) {
       this.combo++; this.perfects++;
       let w = top.w, x = top.x;
       if (this.combo >= 3) {
@@ -100,14 +139,33 @@ export class Bake {
       this.combo = 0;
       // the part hanging over the edge falls away
       const cutX = this.x < top.x ? this.x : hi;
-      this.cut = { x: cutX, w: this.w - overlap, level: this.stack.length };
+      this.cut = { x: cutX, w: this.w - overlap, level: this.stack.length, flavor };
       this.stack.push({ x: lo, w: overlap, flavor, perfect: false });
       this.events.push('trim');
     }
+    this.settle();
+  }
+
+  /** After a tier lands: treats, then the next one starts to slide. */
+  private settle() {
     this.best = Math.max(this.best, this.combo);
     if (this.top.w < MIN_W) { this.over = true; this.events.push('miss'); return; }
     if (this.O.goal && this.tiers >= this.O.goal) { this.over = true; this.won = true; this.events.push('goal'); return; }
+    if (this.O.flavors) {
+      if (this.slow > 0) this.slow--;
+      if (this.run >= 3) this.makeTreat();
+      this.flavor = this.next; this.next = this.roll();
+    }
     this.spawn();
+  }
+  private makeTreat() {
+    const f = this.top.flavor;
+    for (let i = 1; i <= 3; i++) this.stack[this.stack.length - i].treat = true;
+    this.treat = f; this.treats++;
+    if (f === 1) { const w = Math.min(this.O.width, this.top.w + WIDER); this.top.x = Math.max(4, Math.min(W - w - 4, this.top.x - (w - this.top.w) / 2)); this.top.w = w; }
+    if (f === 2) this.saves = Math.min(MAX_SAVES, this.saves + 1);
+    if (f === 3) this.slow = SLOW_TIERS;
+    this.events.push('treat');
   }
 
   drain() { const e = this.events; this.events = []; return e; }

@@ -1,12 +1,12 @@
 // Drawing for Tiertop: a cosy bakery wall, a cake stand, and a growing stack of frosted tiers.
-import { Bake, TIER_H, W } from './engine';
+import { Bake, TIER_H, TREATS, W } from './engine';
 
 // sponge, shade, frosting, drip
 export const FLAVORS = [
   { sponge: '#f6d59a', shade: '#d9b273', frost: '#fffaf2', drip: '#fff1dc' },   // vanilla
   { sponge: '#f7aebf', shade: '#e08aa0', frost: '#ffd9e4', drip: '#ffc4d4' },   // strawberry
   { sponge: '#8c5a3c', shade: '#6d4229', frost: '#5a3322', drip: '#4a2a1b' },   // chocolate
-  { sponge: '#c4df92', shade: '#a2c46e', frost: '#fff6e0', drip: '#f4e9c8' },   // matcha
+  { sponge: '#c4df92', shade: '#a2c46e', frost: '#fff6e0', drip: '#f4e9c8' },   // lime
 ];
 const SPRINKLES = ['#ff6f91', '#ffd36b', '#6fd3ff', '#9b7bff', '#7be07a'];
 
@@ -47,6 +47,7 @@ export class View {
       const tr = b.stack[i];
       if (i === 0) { tier(c, tr.x, 0, tr.w, 0, false, 0, true); continue; }
       tier(c, tr.x, -i * TIER_H, tr.w, tr.flavor, tr.perfect, i, false);
+      if (b.O.flavors && i >= b.stack.length - b.run) badge(c, tr.x + tr.w / 2, -i * TIER_H, tr.flavor);
     }
     if (this.flash > 0 && b.stack.length > 1) {
       const tr = b.top, y = -(b.stack.length - 1) * TIER_H;
@@ -59,7 +60,8 @@ export class View {
       const y = -b.stack.length * TIER_H;
       c.fillStyle = 'rgba(74, 42, 32, 0.12)';
       roundRect(c, b.x + 4, y - 2, Math.max(0, b.w - 8), 4, 2); c.fill();   // a soft shadow showing where it would land
-      tier(c, b.x, y - 10, b.w, b.stack.length % 4, false, b.stack.length, false);
+      tier(c, b.x, y - 10, b.w, b.O.flavors ? b.flavor : b.stack.length % 4, false, b.stack.length, false);
+      if (b.O.flavors) badge(c, b.x + b.w / 2, y - 10, b.flavor);
     }
     // trimmed pieces tumbling away
     for (const p of pieces) {
@@ -155,6 +157,13 @@ function tier(c: CanvasRenderingContext2D, x: number, y: number, w: number, flav
       c.save(); c.translate(sx, sy); c.rotate((i * 1.7 + seed) % 3); c.fillRect(-2.5, -1, 5, 2); c.restore();
     }
   }
+}
+
+/** The treat a tier is working towards, on a small paper tag. */
+function badge(c: CanvasRenderingContext2D, x: number, y: number, flavor: number) {
+  c.fillStyle = 'rgba(255, 252, 245, 0.95)'; c.beginPath(); c.arc(x, y - TIER_H / 2 + 1, 9, 0, 7); c.fill();
+  c.fillStyle = '#4a1a20'; c.textAlign = 'center'; c.font = '11px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+  c.fillText(TREATS[flavor].icon, x, y - TIER_H / 2 + 5);
 }
 
 function candles(c: CanvasRenderingContext2D, cx: number, y: number, n: number, t: number) {

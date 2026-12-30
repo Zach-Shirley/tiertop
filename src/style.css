@@ -87,3 +87,28 @@ html, body { margin: 0; height: 100%; background: #f6dcc4; overflow: hidden; tou
 #combo-pill.hot { background: rgba(255, 120, 170, 0.55); }
 #combo-pill.hot .spr { color: #fff; }
 @media (max-width: 480px) { #orders .level em { display: none; } }
+
+/* Flavor Tower: the spare plate, what comes next, and the treats at work */
+.plates { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 22px;
+  background: rgba(90, 45, 40, 0.72); border: 1px solid rgba(255, 255, 255, 0.16); }
+.plates[hidden], .treats[hidden] { display: none; }
+.run { display: flex; gap: 5px; }
+.run i { width: 26px; height: 26px; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, 0.4); display: grid; place-items: center; font: 14px/1 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif; }
+.run i.on { border: 2px solid #fff; background: var(--c); }
+.slice { position: relative; display: grid; place-items: center; width: 52px; height: 30px; border-radius: 7px; background: linear-gradient(var(--f) 0 9px, var(--c) 9px); border-bottom: 4px solid var(--d); font: 15px/1 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif; }
+.slice::after { content: attr(data-icon); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fffcf5; }
+.swap { font: inherit; font-weight: 900; font-size: 17px; color: #4a1a20; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px 8px 10px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #fff0c4, #ffc9d6 60%, #ff98b4); touch-action: manipulation; }
+.swap:active { transform: scale(0.95); }
+.swap.good { box-shadow: 0 0 0 3px #fff, 0 0 18px #ffd36b; }
+.next { display: grid; justify-items: center; gap: 1px; opacity: 0.9; }
+.next .slice { width: 36px; height: 24px; }
+.next .slice::after { width: 18px; height: 18px; font-size: 12px; }
+.next small { font-size: 11px; font-weight: 700; }
+.treats { gap: 10px; }
+.banner.treat { top: 68px; padding: 8px 20px 10px; border-radius: 20px; background: rgba(90, 45, 40, 0.88); text-shadow: none; font-size: 24px; }
+.hud .pill { white-space: nowrap; }
+@media (max-width: 480px) { .pill.spare-room { display: none; } }
+@media (max-height: 520px) { .banner.treat { top: 10px; left: 64%; font-size: 20px; } .banner.treat small { font-size: 14px; } #menu #how-btn { grid-column: auto; } }
+.banner small { display: block; text-align: center; font-size: 17px; font-weight: 700; }
+body.flavors .hint { bottom: 112px; }
+@media (max-height: 520px) { .plates { left: auto; right: 14px; transform: none; flex-direction: column; } .plates .next { order: -1; } body.flavors .hint { bottom: 14%; } }

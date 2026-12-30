@@ -60,7 +60,7 @@ function noiseHit(t: number, vol: number, dur: number, freq: number) {
   n.connect(f).connect(g).connect(sfxBus); n.start(t);
 }
 
-export type Sfx = 'perfect' | 'trim' | 'miss' | 'grow' | 'goal' | 'click' | 'best' | 'land';
+export type Sfx = 'perfect' | 'trim' | 'miss' | 'grow' | 'goal' | 'click' | 'best' | 'land' | 'treat' | 'swap';
 const SCALE = [65, 67, 69, 72, 74, 77, 79, 81, 84, 86, 89];
 export function sfx(kind: Sfx, combo = 0) {
   const c = ensure(); if (!c || !prefs.sfx) return;
@@ -73,6 +73,8 @@ export function sfx(kind: Sfx, combo = 0) {
     case 'grow': [84, 88, 91, 96].forEach((m, i) => tone(sfxBus, t + i * 0.04, mtof(m), 0.03, 0.2, 'sine')); break;
     case 'goal': [65, 69, 72, 77, 81, 84].forEach((m, i) => tine(sfxBus, t + i * 0.09, mtof(m), 0.09)); break;
     case 'best': [77, 81, 84, 89].forEach((m, i) => tine(sfxBus, t + i * 0.1, mtof(m), 0.08)); break;
+    case 'treat': [72, 76, 79, 84].forEach((m, i) => tine(sfxBus, t + 0.12 + i * 0.07, mtof(m), 0.08)); break;
+    case 'swap': tine(sfxBus, t, mtof(76), 0.05); tine(sfxBus, t + 0.05, mtof(81), 0.05); break;
     case 'click': tine(sfxBus, t, mtof(84), 0.05); break;
   }
 }
