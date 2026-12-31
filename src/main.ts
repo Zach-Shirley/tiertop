@@ -108,6 +108,9 @@ function drop() {
     else if (ev === 'goal') { sfx('goal'); finish(); }
   }
   if (mode.kind === 'tower' && !over && store.tower < 12 && !bake.treats && tipped < 1 && bake.tiers >= 1) { tipped = 1; $('hint').textContent = 'Stack 3 of one flavor for a treat. Swap helps!'; $('hint').hidden = false; }
+  // saved as the tower climbs, so leaving or restarting part way keeps the best the top bar shows
+  if (mode.kind === 'tower' && bake.tiers > store.tower) store.tower = bake.tiers;
+  if (mode.kind === 'endless' && bake.tiers > store.best) store.best = bake.tiers;
   hud();
 }
 
