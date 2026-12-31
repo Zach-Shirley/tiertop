@@ -67,6 +67,7 @@ let tipped = 0;
 function plates() {
   const on = mode.kind === 'tower' && !over;
   $('plates').hidden = !on; document.body.classList.toggle('flavors', on);
+  if (!on) { $('treats').hidden = true; $('best').classList.remove('spare-room'); return; }
   const slice = (id: string, f: number) => { const e = $(id), k = FLAVORS[f]; e.style.setProperty('--c', k.sponge); e.style.setProperty('--d', k.shade); e.style.setProperty('--f', k.frost); e.dataset.icon = TREATS[f].icon; };
   slice('spare', bake.spare); slice('next', bake.next);
   $('swap').setAttribute('aria-label', `Swap for ${TREATS[bake.spare].flavor}`);
