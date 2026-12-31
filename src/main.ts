@@ -107,7 +107,7 @@ function drop() {
     else if (ev === 'miss') { sfx('miss'); finish(); }
     else if (ev === 'goal') { sfx('goal'); finish(); }
   }
-  if (mode.kind === 'tower' && !over && store.tower < 12 && !bake.treats && tipped < 1 && bake.tiers >= 1) { tipped = 1; $('hint').textContent = 'Stack 3 of one flavor for a treat'; $('hint').hidden = false; }
+  if (mode.kind === 'tower' && !over && store.tower < 12 && !bake.treats && tipped < 1 && bake.tiers >= 1) { tipped = 1; $('hint').textContent = 'Stack 3 of one flavor for a treat. Swap helps!'; $('hint').hidden = false; }
   hud();
 }
 
